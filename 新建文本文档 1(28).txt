@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ZHOU MI 拥抱·镜像 | 艺术联展</title>
+    <style>
+        /* --- 1. 基础重置 & 移动端适配 --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { width: 100%; height: 100%; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: #F8F8F8; color: #1A1A1A; overflow-x: hidden; }
+        
+        /* 字体定义 */
+        .serif { font-family: "Didot", "Playfair Display", serif; }
+        
+        /* --- 2. 加载页 (Loading) --- */
+        #loading {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: opacity 0.5s;
+        }
+        .loading-logo { font-size: 24px; font-weight: bold; margin-bottom: 20px; letter-spacing: 4px; animation: pulse 2s infinite; }
+        .progress-bar { width: 200px; height: 2px; background: #f0f0f0; overflow: hidden; }
+        .progress { width: 0%; height: 100%; background: #1A1A1A; transition: width 0.2s; }
+
+        /* --- 3. 音乐控制 --- */
+        .music-icon {
+            position: fixed; top: 20px; right: 20px; width: 30px; height: 30px;
+            z-index: 100; background: url('https://cdn-icons-png.flaticon.com/512/109/109197.png') no-repeat center/contain;
+            opacity: 0.6;
+        }
+        .music-icon.playing { animation: rotate 3s linear infinite; opacity: 1; }
+
+        /* --- 4. 页面通用样式 --- */
+        section { padding: 60px 20px; position: relative; overflow: hidden; }
+        img { width: 100%; display: block; object-fit: cover; }
+        h2 { font-size: 28px; text-align: center; margin-bottom: 20px; letter-spacing: 1px; }
+        p { font-size: 14px; line-height: 1.8; color: #555; text-align: justify; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- 5. 各板块设计 --- */
+        
+        /* 第一屏 KV */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: url('https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=800&auto=format&fit=crop') center/cover;
+            position: relative; text-align: center; color: #1A1A1A;
+        }
+        .hero::before { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.7); backdrop-filter: blur(2px); }
+        .hero-content { position: relative; z-index: 2; padding: 0 30px; }
+        .hero h1 { font-size: 42px; margin-bottom: 10px; line-height: 1.1; }
+        .hero .sub { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 30px; }
+        .hero .scroll-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite; opacity: 0.5; font-size: 12px; }
+
+        /* 理念区 */
+        .quote-box { border-left: 2px solid #1A1A1A; padding-left: 20px; margin: 30px 0; font-style: italic; font-size: 16px; color: #1A1A1A; }
+
+        /* 动线区域 */
+        .zone { margin-bottom: 60px; }
+        .zone-num { font-size: 60px; color: #E0E0E0; font-weight: bold; line-height: 1; margin-bottom: -20px; position: relative; z-index: -1; }
+        .zone-img { height: 250px; margin: 20px 0; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .zone h3 { font-size: 24px; margin-bottom: 10px; }
+
+        /* 产品区 */
+        .product-card { background: #fff; padding: 0 0 20px 0; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .product-card img { height: 300px; }
+        .product-info { padding: 20px; text-align: center; }
+        .product-info h4 { font-size: 18px; margin-bottom: 5px; }
+
+        /* 预约表单 */
+        .rsvp { background: #EAEAEA; padding-bottom: 80px; }
+        .form-group { margin-bottom: 15px; }
+        input, select { width: 100%; padding: 12px; border: none; border-bottom: 1px solid #999; background: transparent; font-size: 14px; border-radius: 0; }
+        .btn-submit { width: 100%; padding: 15px; background: #1A1A1A; color: #fff; border: none; font-size: 16px; letter-spacing: 2px; margin-top: 20px; }
+        
+        /* 底部固定栏 */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.95);
+            padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid #eee; z-index: 90;
+        }
+        .share-btn { background: transparent; border: 1px solid #1A1A1A; padding: 8px 20px; font-size: 12px; }
+        .book-btn { background: #1A1A1A; color: #fff; border: none; padding: 8px 30px; font-size: 12px; }
+
+        /* 分享引导蒙层 */
+        #share-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+            z-index: 1000; display: none; text-align: right; padding: 20px;
+        }
+        #share-overlay img { width: 150px; display: inline-block; margin-right: 20px; }
+        #share-overlay p { color: #fff; font-size: 16px; text-align: center; margin-top: 20px; }
+
+        /* 动画关键帧 */
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- 0. 背景音乐 (替换 src 为您的 MP3 链接) -->
+    <audio id="bgm" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+    <div class="music-icon" id="musicBtn"></div>
+
+    <!-- 1. 加载页 -->
+    <div id="loading">
+        <div class="logo serif loading-logo">ZHOU MI</div>
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+        <p style="margin-top: 10px; font-size: 12px; color: #999;">Loading Exhibition...</p>
+    </div>
+
+    <!-- 2. 主视觉 Hero -->
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="serif fade-up">拥抱·镜像</h1>
+            <div class="sub serif fade-up" style="transition-delay: 0.2s">Mirror Image: Embracing The Self</div>
+            <p class="fade-up" style="transition-delay: 0.4s; font-style: italic;">“在镜中，我看见了自由。”</p>
+        </div>
+        <div class="scroll-hint">向上滑动探索</div>
+    </div>
+
+    <!-- 3. 理念阐述 -->
+    <section>
+        <div class="fade-up">
+            <h2 class="serif">真实即自由</h2>
+            <p>我们常常在他人的凝视中迷失，却忘记了在镜中审视真实的自己。</p>
+            <p>ZHOU MI 2025 艺术联展，以“镜”为媒介，构建一个光影交错的场域。</p>
+            <div class="quote-box">
+                拥抱那个并不完美，<br>但绝对真实的自己。<br>
+                Realness Is Freedom.
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 空间漫游 -->
+    <section style="background: #fff;">
+        <h2 class="serif fade-up">空间漫游</h2>
+        
+        <!-- Zone 1 -->
+        <div class="zone fade-up">
+            <div class="zone-num serif">01</div>
+            <h3>真理迷宫</h3>
+            <div class="zone-img">
+                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=600&auto=format&fit=crop" alt="Maze">
+            </div>
+            <p>由无数面“曲直不一”的镜子构成的入口。走过这里，看见无数个重叠的自己，慢慢卸下防备。</p>
+        </div>
+
+        <!-- Zone 2 -->
+        <div class="zone fade-up">
+            <div class="zone-num serif">02</div>
+            <h3>自我对话</h3>
+            <div class="zone-img">
+                <img src="https://images.unsplash.com/photo-1596704017254-9b121068fb31?q=80&w=600&auto=format&fit=crop" alt="Lipstick">
+            </div>
+            <p>用 ZHOU MI 红的口红，在镜面上写下那个你曾经想隐藏，如今决定“拥抱”的特质。这不仅是书写，更是和解。</p>
+        </div>
+
+        <!-- Zone 3 -->
+        <div class="zone fade-up">
+            <div class="zone-num serif">03</div>
+            <h3>灵魂衣橱</h3>
+            <div class="zone-img">
+                <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=600&auto=format&fit=crop" alt="Wardrobe">
+            </div>
+            <p>寻找那件能拥抱你灵魂的衣服。一边是理性的西装，一边是感性的羊绒。</p>
+        </div>
+    </section>
+
+    <!-- 5. 产品展示 -->
+    <section style="background: #F2F2F2;">
+        <h2 class="serif fade-up">双面自我</h2>
+        
+        <div class="product-card fade-up">
+            <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop" alt="Coat">
+            <div class="product-info">
+                <h4 class="serif">理性的直</h4>
+                <p>ZY3038 肯尼亚磨砂皮外套</p>
+                <p style="font-size: 12px; color: #999;">东非坚韧皮料，职场上的铠甲。</p>
+            </div>
+        </div>
+
+        <div class="product-card fade-up">
+            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=600&auto=format&fit=crop" alt="Cashmere">
+            <div class="product-info">
+                <h4 class="serif">感性的曲</h4>
+                <p>ZY3070 洛马绒长款大衣</p>
+                <p style="font-size: 12px; color: #999;">100%纯洛马绒，流动的建筑感。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 预约表单 -->
+    <section class="rsvp fade-up" id="rsvp-section">
+        <h2 class="serif">预约镜中之旅</h2>
+        <p class="center">名额有限，邀您共赴</p>
+        <form style="margin-top: 30px;" onsubmit="event.preventDefault(); alert('预约成功！我们会短信联系您。');">
+            <div class="form-group">
+                <input type="text" placeholder="您的姓名" required>
+            </div>
+            <div class="form-group">
+                <input type="tel" placeholder="联系电话" required>
+            </div>
+            <div class="form-group">
+                <select>
+                    <option>选择日期</option>
+                    <option>2025.12.01</option>
+                    <option>2025.12.02</option>
+                    <option>2025.12.03</option>
+                </select>
+            </div>
+            <button class="btn-submit">确认预约</button>
+        </form>
+    </section>
+
+    <!-- 底部垫高，防止被固定栏遮挡 -->
+    <div style="height: 60px;"></div>
+
+    <!-- 底部固定栏 -->
+    <div class="bottom-bar">
+        <div style="font-size: 12px; font-weight: bold;">ZHOU MI EXHIBITION</div>
+        <div>
+            <button class="share-btn" onclick="showShare()">邀请好友</button>
+            <button class="book-btn" onclick="document.getElementById('rsvp-section').scrollIntoView({behavior: 'smooth'})">立即预约</button>
+        </div>
+    </div>
+
+    <!-- 分享引导层 -->
+    <div id="share-overlay" onclick="hideShare()">
+        <img src="https://cdn-icons-png.flaticon.com/512/724/724933.png" style="filter: invert(1); width: 60px; position: absolute; right: 30px; top: 20px;">
+        <p style="margin-top: 100px;">点击右上角<br>邀请朋友一起拥抱真实</p>
+    </div>
+
+    <!-- 脚本逻辑 -->
+    <script>
+        // 1. 模拟加载进度
+        let progress = 0;
+        const progressBar = document.getElementById('progress');
+        const loadingScreen = document.getElementById('loading');
+        
+        const interval = setInterval(() => {
+            progress += Math.random() * 10;
+            if (progress > 100) progress = 100;
+            progressBar.style.width = progress + '%';
+            
+            if (progress === 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    loadingScreen.style.opacity = 0;
+                    setTimeout(() => loadingScreen.style.display = 'none', 500);
+                    initAnimations(); // 加载完启动动画
+                    playMusic(); // 尝试播放音乐
+                }, 500);
+            }
+        }, 100);
+
+        // 2. 滚动动画 (Intersection Observer)
+        function initAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        }
+
+        // 3. 音乐控制
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('musicBtn');
+        let isPlaying = false;
+
+        function playMusic() {
+            // 微信/iOS 需要用户交互才能播放，这里尝试自动播放
+            bgm.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add('playing');
+            }).catch(() => {
+                // 自动播放失败，等待用户点击
+            });
+        }
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgm.pause();
+                musicBtn.classList.remove('playing');
+            } else {
+                bgm.play();
+                musicBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // 微信特定：监听WeixinJSBridgeReady事件尝试自动播放
+        document.addEventListener("WeixinJSBridgeReady", function () {
+            playMusic();
+        }, false);
+
+        // 4. 分享引导
+        function showShare() {
+            document.getElementById('share-overlay').style.display = 'block';
+        }
+        function hideShare() {
+            document.getElementById('share-overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
